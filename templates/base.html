@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}PlantCare AI{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    🌿
+                </div>
+
+                <div class="brand-text">
+                    <h2>PlantCare AI</h2>
+                    <p>Smart Agriculture</p>
+                </div>
+
+            </div>
+
+            <div class="menu-label">
+                WORKSPACE
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('home') }}"
+                   class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
+
+                </a>
+
+                <a href="{{ url_for('history') }}"
+                   class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+
+                    <span class="nav-icon">◷</span>
+                    <span>Prediction History</span>
+
+                </a>
+
+                <a href="{{ url_for('evaluation') }}"
+                   class="nav-link {% if request.endpoint == 'evaluation' %}active{% endif %}">
+
+                    <span class="nav-icon">▥</span>
+                    <span>Model Evaluation</span>
+
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="model-status">
+
+                    <div class="status-header">
+
+                        <span class="status-dot"></span>
+
+                        <strong>Application Online</strong>
+
+                    </div>
+
+                    <p>MobileNetV2 Architecture</p>
+
+                    <p>Version 1.0</p>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            {% block content %}
+            {% endblock %}
+
+            <footer class="footer">
+
+                <p>
+                    PlantCare AI — Plant Disease Detection
+                    and Treatment Assistant
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+</html>

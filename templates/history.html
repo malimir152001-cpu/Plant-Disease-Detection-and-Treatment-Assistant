@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}History | PlantCare AI{% endblock %}
+{% block content %}
+<div class="section-heading" id="historyPage" data-mode="{{ mode }}">
+  <h2>Prediction History</h2>
+  <p>{% if mode == 'browser' %}Saved on this browser only. Clearing site data removes these records.{% else %}Saved to PostgreSQL for this browser. Clearing cookies disconnects this history.{% endif %}
+  The latest {{ limit }} uploads include accepted and rejected images.</p>
+</div>
+<div id="historyMessage" class="message" role="status">Loading history…</div>
+<section class="panel">
+  <div class="panel-heading"><h3>Analysis records (<span id="acceptedCount">0</span>)</h3></div>
+  <div class="table-container">
+    <table><thead><tr><th>Image</th><th>Plant</th><th>Condition</th><th>Confidence</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody id="acceptedRows"></tbody></table>
+  </div>
+  <p id="noResults" hidden>No plant predictions yet.</p>
+</section>
+<section class="panel" id="rejectedPanel" style="margin-top:24px" hidden>
+  <div class="panel-heading"><h3>Rejected uploads (<span id="rejectedCount">0</span>)</h3></div>
+  <div class="table-container"><table><thead><tr><th>Image</th><th>Status</th><th>Message</th><th>Date</th><th>Action</th></tr></thead>
+  <tbody id="rejectedRows"></tbody></table></div>
+</section>
+{% endblock %}

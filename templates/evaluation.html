@@ -1,0 +1,317 @@
+
+{% extends "base.html" %}
+
+{% block title %}Model Evaluation | PlantCare AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .evaluation-header {
+        margin-bottom: 28px;
+    }
+
+    .evaluation-header h1 {
+        color: #173b2b;
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .evaluation-header p {
+        color: #718078;
+    }
+
+    .evaluation-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .evaluation-card {
+        background: white;
+        border: 1px solid #dfe7e1;
+        border-radius: 16px;
+        padding: 24px;
+    }
+
+    .evaluation-card p {
+        color: #718078;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .evaluation-card h2 {
+        color: #155b35;
+        font-size: 30px;
+        margin: 0;
+    }
+
+    .evaluation-graphs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 24px;
+    }
+
+    .graph-card {
+        background: white;
+        border: 1px solid #dfe7e1;
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .graph-card h2 {
+        font-size: 20px;
+        color: #173b2b;
+        margin-bottom: 20px;
+    }
+
+    .graph-card img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+    }
+
+    .model-details {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .model-details td {
+        padding: 16px 8px;
+        border-bottom: 1px solid #e4ebe6;
+    }
+
+    .model-details td:last-child {
+        text-align: right;
+        font-weight: 600;
+        color: #155b35;
+    }
+
+    .evaluation-note {
+        background: #fff9e9;
+        border: 1px solid #eadcb6;
+        border-radius: 12px;
+        padding: 20px;
+        color: #79632c;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    @media (max-width: 1000px) {
+        .evaluation-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .evaluation-graphs {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .evaluation-metrics {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+{% macro percentage(key) %}
+    {% if metrics.get(key) is not none %}
+        {{ "%.2f"|format(metrics.get(key)|float) }}%
+    {% else %}
+        —
+    {% endif %}
+{% endmacro %}
+
+<div class="evaluation-header">
+    <h1>Model Evaluation</h1>
+    <p>Deep learning model performance and statistics.</p>
+</div>
+
+<div class="evaluation-metrics">
+
+    <div class="evaluation-card">
+        <p>Test Accuracy</p>
+        <h2>{{ percentage("test_accuracy") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Precision</p>
+        <h2>{{ percentage("precision") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Recall</p>
+        <h2>{{ percentage("recall") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>F1 Score</p>
+        <h2>{{ percentage("f1_score") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Validation Accuracy</p>
+        <h2>{{ percentage("validation_accuracy") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Macro F1 Score</p>
+        <h2>{{ percentage("macro_f1_score") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Classification Classes</p>
+        <h2>{{ metrics.get("total_classes", "—") }}</h2>
+    </div>
+
+    <div class="evaluation-card">
+        <p>Training Epochs</p>
+        <h2>{{ metrics.get("total_epochs", "—") }}</h2>
+    </div>
+
+</div>
+
+<div class="evaluation-graphs">
+
+    <div class="graph-card">
+        <h2>Training and Validation Accuracy</h2>
+
+        <img
+            src="{{ url_for('static', filename='graphs/accuracy.png') }}"
+            alt="Training and validation accuracy graph"
+        >
+    </div>
+
+    <div class="graph-card">
+        <h2>Training and Validation Loss</h2>
+
+        <img
+            src="{{ url_for('static', filename='graphs/loss.png') }}"
+            alt="Training and validation loss graph"
+        >
+    </div>
+
+</div>
+
+<div class="graph-card">
+
+    <h2>Confusion Matrix</h2>
+
+    <img
+        src="{{ url_for('static', filename='graphs/confusion_matrix.png') }}"
+        alt="Confusion matrix for plant classification"
+    >
+
+</div>
+
+<div class="graph-card">
+
+    <h2>Performance Metrics Comparison</h2>
+
+    <img
+        src="{{ url_for('static', filename='graphs/performance.png') }}"
+        alt="Model performance comparison"
+    >
+
+</div>
+
+<div class="graph-card">
+
+    <h2>Model and Dataset Information</h2>
+
+    <table class="model-details">
+
+        <tr>
+            <td>Model Architecture</td>
+            <td>MobileNetV2</td>
+        </tr>
+
+        <tr>
+            <td>Training Approach</td>
+            <td>Transfer Learning and Fine-tuning</td>
+        </tr>
+
+        <tr>
+            <td>Dataset</td>
+            <td>{{ metrics.get("dataset", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Total Images After Cleaning</td>
+            <td>{{ metrics.get("total_images", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Training Images</td>
+            <td>{{ metrics.get("training_images", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Validation Images</td>
+            <td>{{ metrics.get("validation_images", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Testing Images</td>
+            <td>{{ metrics.get("testing_images", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Initial Training Epochs</td>
+            <td>{{ metrics.get("initial_epochs", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Fine-tuning Epochs</td>
+            <td>{{ metrics.get("finetuning_epochs", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Image Resolution</td>
+            <td>224 × 224 × 3</td>
+        </tr>
+
+        <tr>
+            <td>Batch Size</td>
+            <td>{{ metrics.get("batch_size", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Training TensorFlow version</td>
+            <td>{{ metrics.get("tensorflow_version", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Training Keras version</td>
+            <td>{{ metrics.get("keras_version", "—") }}</td>
+        </tr>
+
+        <tr>
+            <td>Remaining Exact Cross-split Duplicates</td>
+            <td>{{ metrics.get("exact_cross_split_duplicates", "—") }}</td>
+        </tr>
+
+    </table>
+
+</div>
+
+<div class="evaluation-note">
+
+    <strong>Evaluation Limitations</strong>
+
+    <p>
+        {{ metrics.get("evaluation_limitation",
+        "Evaluation results are based on the PlantVillage dataset.") }}
+    </p>
+
+    <p>
+        Performance on real-world plant images may differ
+        from the recorded dataset evaluation results.
+    </p>
+
+</div>
+
+{% endblock %}

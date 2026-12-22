@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <p>INTELLIGENT PLANT HEALTH</p>
+
+        <h1>
+            Healthy Plants.<br>
+            Smarter Decisions.
+        </h1>
+
+        <p>
+            Identify plant diseases using artificial intelligence
+            and explore treatment and prevention recommendations.
+        </p>
+
+        <a href="#detection" class="primary-button">
+            Start Detection →
+        </a>
+    </div>
+
+    <div style="font-size:100px;">🌱</div>
+</section>
+
+<section class="stats-grid">
+
+    <div class="panel">
+        <div style="font-size:28px;">🌿</div>
+        <p>Model Architecture</p>
+        <h2>MobileNetV2</h2>
+        <small>Transfer Learning</small>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:28px;">🔬</div>
+        <p>Supported Classes</p>
+        <h2>38</h2>
+        <small>PlantVillage Dataset</small>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:28px;">📊</div>
+        <p>Model Test Accuracy</p>
+        <h2>97.57%</h2>
+        <small>Dataset Evaluation</small>
+    </div>
+
+    <div class="panel">
+        <div style="font-size:28px;">🛡️</div>
+        <p>Model Status</p>
+        <h2>Trained</h2>
+        <small>20 Training Epochs</small>
+    </div>
+
+</section>
+
+<section id="detection" style="scroll-margin-top:25px;">
+
+    <h2>Plant Disease Detection</h2>
+
+    <p>Upload a clear photograph of a plant leaf. {% if mode=="browser" %}History stays in this browser.{% else %}History and thumbnails are stored in the cloud for this browser.{% endif %}</p>
+
+    <div class="detection-grid">
+
+        <div class="panel">
+
+            <h3>Upload Leaf Image</h3>
+
+            <p>Choose an image for analysis</p>
+
+            <div class="upload-area" id="uploadArea">
+
+                <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+                <div id="uploadPlaceholder">
+
+                    <div style="font-size:48px;">🍃</div>
+
+                    <h3>Upload Plant Leaf</h3>
+
+                    <p>Click or drag an image here</p>
+
+                    <small>
+                        JPG, PNG, WEBP — Up to 10 MB. Large photos resize before upload.
+                    </small>
+
+                </div>
+
+                <img
+                    id="imagePreview"
+                    alt="Leaf preview"
+                    hidden
+                    style="max-width:100%;max-height:230px;object-fit:contain;"
+                >
+
+            </div>
+
+            <p id="fileName"></p>
+
+            <button
+                type="button"
+                class="primary-button"
+                id="analyzeButton"
+                style="width:100%;"
+                disabled
+            >
+                Analyze Plant
+            </button>
+
+            <button
+                type="button"
+                id="resetButton"
+                class="secondary-button"
+            >
+                Clear Image
+            </button>
+
+            <div
+                id="uploadMessage"
+                class="message"
+                aria-live="polite"
+            ></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Detection Results</h3>
+
+            <p>AI-powered disease analysis</p>
+
+            <div id="emptyResult" class="empty-state">
+
+                <div style="font-size:55px;">🌱</div>
+
+                <h3>No Analysis Yet</h3>
+
+                <p>Upload a plant leaf image to begin.</p>
+
+            </div>
+
+            <div id="resultContent" hidden>
+
+                <div
+                    id="resultStatus"
+                    style="padding:18px;border-radius:12px;margin:20px 0;text-align:center;font-size:20px;font-weight:bold;"
+                ></div>
+
+                <div style="margin:20px 0;">
+
+                    <p>Prediction Confidence</p>
+
+                    <div style="height:12px;background:#e6eee8;border-radius:20px;overflow:hidden;">
+
+                        <div
+                            id="confidenceBar"
+                            style="height:100%;width:0%;background:#23864b;border-radius:20px;transition:width 0.5s;"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="result-row">
+                <span>Plant Type</span>
+                <strong id="plantName">—</strong>
+            </div>
+
+            <div class="result-row">
+                <span>Detected Disease</span>
+                <strong id="diseaseName">—</strong>
+            </div>
+
+            <div class="result-row">
+                <span>Confidence Score</span>
+                <strong id="confidenceScore">—</strong>
+            </div>
+
+            <div id="alternativeResults" hidden>
+
+                <h4 style="margin-top:20px;">
+                    Top Predictions
+                </h4>
+
+                <div id="topPredictions"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section
+    id="gradcamSection"
+    class="gradcam-section"
+    style="margin-top:30px;"
+    hidden
+>
+
+    <div class="section-heading">
+
+        <h2>Explainable AI — Grad-CAM</h2>
+
+        <p>
+            Visualize the image regions that influenced
+            the model's prediction.
+        </p>
+
+    </div>
+
+    <div class="panel gradcam-panel">
+
+        <div class="gradcam-header">
+
+            <div class="gradcam-heading">
+
+                <div class="gradcam-icon">🔎</div>
+
+                <div>
+
+                    <h3>Model Decision Visualization</h3>
+
+                    <p>
+                        Gradient-weighted Class Activation Mapping
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span
+                id="gradcamStatus"
+                class="gradcam-badge"
+                aria-live="polite"
+            >
+                Awaiting Analysis
+            </span>
+
+        </div>
+
+        <div id="gradcamImages" class="gradcam-grid" hidden>
+
+            <div class="gradcam-card">
+
+                <h4>Original Image</h4>
+
+                <div class="gradcam-image-wrapper">
+
+                    <img
+                        id="gradcamOriginal"
+                        alt="Original plant leaf image"
+                        class="gradcam-image"
+                    >
+
+                </div>
+
+                <p>Preprocessed input leaf image</p>
+
+            </div>
+
+            <div class="gradcam-card">
+
+                <h4>Activation Heatmap</h4>
+
+                <div class="gradcam-image-wrapper">
+
+                    <img
+                        id="gradcamHeatmap"
+                        alt="Grad-CAM activation heatmap"
+                        class="gradcam-image"
+                    >
+
+                </div>
+
+                <p>Regions contributing to the prediction</p>
+
+            </div>
+
+            <div class="gradcam-card">
+
+                <h4>Grad-CAM Overlay</h4>
+
+                <div class="gradcam-image-wrapper">
+
+                    <img
+                        id="gradcamOverlay"
+                        alt="Grad-CAM overlay on plant leaf"
+                        class="gradcam-image"
+                    >
+
+                </div>
+
+                <p>Combined leaf and activation visualization</p>
+
+            </div>
+
+        </div>
+
+        <div id="gradcamLegend" class="gradcam-legend" hidden>
+
+            <h4>Activation Intensity</h4>
+
+            <div class="heatmap-scale"></div>
+
+            <div class="heatmap-labels">
+
+                <span>Low Activation</span>
+
+                <span>Moderate</span>
+
+                <span>High Activation</span>
+
+            </div>
+
+        </div>
+
+        <div id="gradcamDetails" class="gradcam-details" hidden>
+
+            <div class="gradcam-detail-item">
+
+                <span>Predicted Class</span>
+
+                <strong id="gradcamClass">—</strong>
+
+            </div>
+
+            <div class="gradcam-detail-item">
+
+                <span>Prediction Confidence</span>
+
+                <strong id="gradcamConfidence">—</strong>
+
+            </div>
+
+            <div class="gradcam-detail-item">
+
+                <span>Explanation Method</span>
+
+                <strong>Grad-CAM</strong>
+
+            </div>
+
+            <div class="gradcam-detail-item">
+
+                <span>Feature Map Dimensions</span>
+
+                <strong id="gradcamFeatureShape">—</strong>
+
+            </div>
+
+        </div>
+
+        <div
+            id="gradcamMessage"
+            class="gradcam-description"
+            aria-live="polite"
+        >
+
+            Warmer colors represent stronger positive
+            contributions to the predicted class.
+            Highlighted regions do not necessarily
+            represent exact diseased areas.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section style="margin-top:30px;">
+
+    <h2>Treatment and Prevention</h2>
+
+    <p>
+        Plant care recommendations based on the
+        predicted condition.
+    </p>
+
+    <div class="treatment-grid">
+
+        <div class="panel">
+
+            <div style="font-size:28px;">🔍</div>
+
+            <h3>Symptoms</h3>
+
+            <p id="symptomsText">
+                Complete an analysis to view symptoms.
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <div style="font-size:28px;">💊</div>
+
+            <h3>Recommended Treatment</h3>
+
+            <p id="treatmentText">
+                Complete an analysis to view treatment.
+            </p>
+
+        </div>
+
+        <div class="panel">
+
+            <div style="font-size:28px;">🛡️</div>
+
+            <h3>Prevention</h3>
+
+            <p id="preventionText">
+                Complete an analysis to view prevention measures.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<style>
+
+    [hidden] {
+        display: none !important;
+    }
+
+    #uploadArea {
+        cursor: pointer;
+    }
+
+    #uploadArea.drag-active {
+        border-color: #23864b;
+        background: #e3f5e8;
+    }
+
+    #analyzeButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    #topPredictions .result-row {
+        gap: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    #uploadMessage:not(:empty) {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    #uploadMessage.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    #uploadMessage.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    #uploadMessage.info {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+</style>
+
+{% endblock %}

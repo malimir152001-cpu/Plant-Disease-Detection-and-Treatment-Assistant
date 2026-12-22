@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.db
+*.sqlite*
+.env*
+.DS_Store
+.git/
+node_modules/
+docs/
+*.zip
+*.log
+.vercel/
+.vercel

@@ -1,21 +1,6 @@
-# PlantCare AI for Vercel
+# PlantCare AI
 
-This is the deployment edition of your Flask project. Keep the original Keras project on your Mac for training and local SQLite use. You can deploy this folder directly without a GitHub repository.
-
-## Mac se deploy karne ka tareeqa
-
-1. Download the ZIP to Downloads. Extract it once. Open the folder containing app.py and vercel.json in VS Code. Open Terminal → New Terminal.
-2. Run the following commands one by one. If node or npx is missing, install the macOS LTS package from https://nodejs.org/ and reopen the terminal. Homebrew is optional.
-
-```bash
-node -v
-npx --yes vercel@latest login
-npx --yes vercel@latest deploy --prod
-```
-
-3. Sign in through the Vercel browser prompt using your own account. Keep credentials and one-time codes private. For a fresh deployment, choose your own scope, select a new project and use a lowercase name such as plantcare-ai-demo. Use the current directory ./ and the Flask preset. Keep the automatic build settings. If you have already linked this folder, reuse the existing project.
-4. Wait for Ready. Open the production domain displayed by Vercel. Check the link in a private window on another device before sharing it with your instructor. If Vercel asks for a login, check the production domain and deployment protection settings.
-5. Further deployments from the same linked folder only need the deploy command. Your Mac can be switched off after a successful deployment.
+This is the deployment edition of your Flask project. Keep the original Keras project on your Mac for training and local SQLite use.
 
 ## Live checks
 
